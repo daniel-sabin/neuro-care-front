@@ -1,0 +1,49 @@
+@import "tailwindcss";
+@plugin "daisyui" {
+  themes: light --default;
+}
+
+/* ── Palette girly : fuchsia × violet × or ─────────────────────────── */
+html[data-theme="light"] {
+  --color-primary:          oklch(0.62 0.30 330);   /* fuchsia vif       */
+  --color-primary-content:  oklch(0.98 0.01 330);
+  --color-secondary:        oklch(0.58 0.26 278);   /* violet profond     */
+  --color-secondary-content: oklch(0.98 0.01 278);
+  --color-accent:           oklch(0.83 0.16 58);    /* or champagne ✦     */
+  --color-accent-content:   oklch(0.25 0.05 58);
+  --color-base-200:         oklch(0.975 0.012 330); /* rose très pâle     */
+  --color-base-300:         oklch(0.94  0.020 330);
+  --color-base-content:     oklch(0.25  0.06  285);
+
+  /* Coins arrondis généreux */
+  --radius-box:   1.25rem;
+  --radius-btn:   9999px;   /* boutons pill */
+  --radius-badge: 9999px;
+}
+
+/* ── Animation shimmer paillettes ──────────────────────────────────── */
+@keyframes shimmer {
+  0%   { transform: translateX(-120%) skewX(-20deg); }
+  100% { transform: translateX(300%)  skewX(-20deg); }
+}
+
+.glitter-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.glitter-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent          0%,
+    rgba(255,255,255,0.06) 40%,
+    rgba(255,255,255,0.18) 50%,
+    rgba(255,255,255,0.06) 60%,
+    transparent          100%
+  );
+  animation: shimmer 3.5s ease-in-out infinite;
+  pointer-events: none;
+}
