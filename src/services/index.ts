@@ -1,13 +1,17 @@
 import type { IAuthService } from './interfaces/IAuthService';
 import type { IUserService } from './interfaces/IUserService';
+import type { ICalendarService } from './interfaces/ICalendarService';
 import { MockAuthService } from './mock/MockAuthService';
 import { MockUserService } from './mock/MockUserService';
+import { MockCalendarService } from './mock/MockCalendarService';
 // import { ApiAuthService } from './api/ApiAuthService';
 // import { ApiUserService } from './api/ApiUserService';
+// import { ApiCalendarService } from './api/ApiCalendarService';
 
 interface Services {
   auth: IAuthService;
   user: IUserService;
+  calendar: ICalendarService;
 }
 
 function createServices(): Services {
@@ -18,6 +22,7 @@ function createServices(): Services {
     return {
       auth: new MockAuthService(),
       user: new MockUserService(),
+      calendar: new MockCalendarService(),
     };
   }
 
@@ -26,6 +31,7 @@ function createServices(): Services {
   // return {
   //   auth: new ApiAuthService(apiUrl),
   //   user: new ApiUserService(apiUrl),
+  //   calendar: new ApiCalendarService(apiUrl),
   // };
 
   throw new Error(

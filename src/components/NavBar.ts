@@ -58,6 +58,17 @@ export class NavBar {
         profileLink.classList.add('text-base-content/70');
       }
     }
+
+    const calendarLink = this.container.querySelector<HTMLElement>('#nav-link-calendar');
+    if (calendarLink) {
+      if (path === '/calendar') {
+        calendarLink.classList.add('bg-primary/10', 'text-primary', 'font-semibold');
+        calendarLink.classList.remove('text-base-content/70');
+      } else {
+        calendarLink.classList.remove('bg-primary/10', 'text-primary', 'font-semibold');
+        calendarLink.classList.add('text-base-content/70');
+      }
+    }
   }
 
   private async handleLogout(): Promise<void> {
