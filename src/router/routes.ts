@@ -20,6 +20,15 @@ export function registerRoutes(): void {
       redirectOnFail: '/login',
     })
     .register({
+      path: '/calendar',
+      handler: async () => {
+        const { CalendarPage } = await import('../pages/CalendarPage');
+        new CalendarPage('#app').mount();
+      },
+      guard: () => authStore.isAuthenticated(),
+      redirectOnFail: '/login',
+    })
+    .register({
       path: '*',
       handler: () => {
         router.navigate(authStore.isAuthenticated() ? '/profile' : '/login');
