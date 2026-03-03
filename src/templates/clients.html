@@ -1,0 +1,105 @@
+<div class="p-8 max-w-5xl">
+
+  <div class="mb-8">
+    <h1 class="text-2xl font-bold text-base-content tracking-tight">Mes clients</h1>
+    <p class="text-base-content/50 text-sm mt-1">Invitez vos clients et suivez leurs accès</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- Formulaire d'invitation -->
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body">
+        <h2 class="card-title text-lg">Inviter un client</h2>
+
+        <div id="invite-error" class="alert alert-error text-sm hidden">
+          <span id="invite-error-msg"></span>
+        </div>
+
+        <div id="invite-link-box" class="hidden">
+          <div class="alert alert-success text-sm mb-4">
+            Invitation créée. Partagez ce lien avec votre client :
+          </div>
+          <div class="join w-full">
+            <input
+              id="invite-link-input"
+              type="text"
+              readonly
+              class="input input-bordered join-item flex-1 text-sm"
+            />
+            <button id="invite-copy-btn" class="btn btn-primary join-item">Copier</button>
+          </div>
+        </div>
+
+        <form id="invite-form" novalidate class="flex flex-col gap-4 mt-2">
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold" for="invite-email">Email *</label>
+            <input
+              id="invite-email"
+              name="email"
+              type="email"
+              class="input input-bordered w-full"
+              placeholder="client@exemple.fr"
+              required
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold" for="invite-firstname">Prénom</label>
+              <input
+                id="invite-firstname"
+                name="firstName"
+                type="text"
+                class="input input-bordered w-full"
+                placeholder="Sophie"
+              />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold" for="invite-lastname">Nom</label>
+              <input
+                id="invite-lastname"
+                name="lastName"
+                type="text"
+                class="input input-bordered w-full"
+                placeholder="Martin"
+              />
+            </div>
+          </div>
+          <button id="invite-submit" type="submit" class="btn btn-primary w-full mt-1">
+            Envoyer l'invitation
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Historique des invitations -->
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body">
+        <h2 class="card-title text-lg">Invitations envoyées</h2>
+
+        <div id="clients-loading" class="flex justify-center py-8 hidden">
+          <span class="loading loading-spinner loading-md text-primary"></span>
+        </div>
+
+        <p id="clients-empty" class="text-base-content/50 text-sm hidden">
+          Aucune invitation envoyée pour le moment.
+        </p>
+
+        <div class="overflow-x-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Nom</th>
+                <th>Email</th>
+                <th>Statut</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="clients-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

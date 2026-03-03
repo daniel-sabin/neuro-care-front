@@ -1,0 +1,106 @@
+<div class="flex min-h-screen items-center justify-center bg-base-200 px-4 py-12">
+  <div class="w-full max-w-md">
+
+    <!-- Logo -->
+    <div class="flex justify-center mb-8">
+      <div class="flex items-center gap-3">
+        <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-content shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+            <polyline points="2 17 12 22 22 17"/>
+            <polyline points="2 12 12 17 22 12"/>
+          </svg>
+        </div>
+        <span class="text-base font-semibold tracking-tight">Projet 1</span>
+      </div>
+    </div>
+
+    <!-- État chargement -->
+    <div id="invite-loading" class="flex justify-center py-16">
+      <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <!-- État invalide / expiré -->
+    <div id="invite-invalid" class="hidden card bg-base-100 shadow-sm border border-base-200 p-8 text-center">
+      <div class="text-error mb-4">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+          <path stroke-linecap="round" stroke-linejoin="round"
+            d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" />
+        </svg>
+      </div>
+      <h2 class="text-xl font-bold mb-2">Lien invalide</h2>
+      <p id="invite-invalid-msg" class="text-base-content/60 text-sm"></p>
+      <a href="/login" class="btn btn-outline btn-sm mt-6">Retour à la connexion</a>
+    </div>
+
+    <!-- Formulaire d'inscription (affiché après validation du token) -->
+    <div id="invite-form-section" class="hidden card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body">
+        <h2 class="text-2xl font-bold tracking-tight mb-1">Créez votre compte</h2>
+        <p class="text-base-content/50 text-sm mb-6">
+          Vous avez été invité(e) par votre thérapeute.
+        </p>
+
+        <div id="invite-reg-error" class="alert alert-error text-sm mb-4 hidden">
+          <span id="invite-reg-error-msg"></span>
+        </div>
+
+        <form id="invite-register-form" novalidate class="flex flex-col gap-4">
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold" for="invite-reg-email">Email</label>
+            <input
+              id="invite-reg-email"
+              type="email"
+              readonly
+              class="input input-bordered w-full bg-base-200 cursor-not-allowed"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold" for="invite-reg-firstname">Prénom *</label>
+              <input id="invite-reg-firstname" type="text" class="input input-bordered w-full" required />
+            </div>
+            <div class="flex flex-col gap-1.5">
+              <label class="text-sm font-semibold" for="invite-reg-lastname">Nom *</label>
+              <input id="invite-reg-lastname" type="text" class="input input-bordered w-full" required />
+            </div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold" for="invite-reg-password">Mot de passe *</label>
+            <input
+              id="invite-reg-password"
+              type="password"
+              class="input input-bordered w-full"
+              required
+              autocomplete="new-password"
+            />
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <label class="text-sm font-semibold" for="invite-reg-password-confirm">
+              Confirmer le mot de passe *
+            </label>
+            <input
+              id="invite-reg-password-confirm"
+              type="password"
+              class="input input-bordered w-full"
+              required
+              autocomplete="new-password"
+            />
+          </div>
+
+          <button id="invite-reg-submit" type="submit" class="btn btn-primary w-full mt-2 font-bold">
+            Créer mon compte
+          </button>
+
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

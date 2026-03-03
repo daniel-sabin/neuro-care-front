@@ -2,11 +2,11 @@ import type { IUserService } from '../interfaces/IUserService';
 import type { User } from '../../types/User';
 
 const MOCK_USER: User = {
-  id: '1',
+  id: 'therapist-1',
   email: 'emilie@exemple.fr',
   firstName: 'Emilie',
   lastName: 'Dupont',
-  role: 'user',
+  role: 'therapist',
   createdAt: '2025-01-15T08:00:00Z',
 };
 

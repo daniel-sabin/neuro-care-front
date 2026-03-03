@@ -1,13 +1,16 @@
 import type { IAuthService } from '../interfaces/IAuthService';
 import type { AuthResponse, LoginCredentials } from '../../types/Auth';
 import type { User } from '../../types/User';
+import { storage } from '../../utils/storage';
+
+type StoredUser = User & { _password: string };
 
 const MOCK_USER: User = {
-  id: '1',
+  id: 'therapist-1',
   email: 'emilie@exemple.fr',
   firstName: 'Emilie',
   lastName: 'Dupont',
-  role: 'user',
+  role: 'therapist',
   createdAt: '2025-01-15T08:00:00Z',
 };
 
@@ -19,6 +22,13 @@ export class MockAuthService implements IAuthService {
 
     if (email === 'emilie@exemple.fr' && password === 'password123') {
       return { token: MOCK_TOKEN, user: MOCK_USER };
+    }
+
+    const storedUsers = storage.getJSON<StoredUser[]>('mock_users') ?? [];
+    const match = storedUsers.find(u => u.email === email && u._password === password);
+    if (match) {
+      const { _password: _, ...user } = match;
+      return { token: `mock-client-token-${user.id}`, user };
     }
 
     throw new Error('Email ou mot de passe incorrect');

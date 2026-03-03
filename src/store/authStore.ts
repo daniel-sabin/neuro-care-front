@@ -51,6 +51,10 @@ class AuthStore {
   getToken(): string | null {
     return this.state.token;
   }
+
+  getRole(): 'therapist' | 'client' | null {
+    return this.state.user?.role ?? null;
+  }
 }
 
 export const authStore = new AuthStore();
