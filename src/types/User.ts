@@ -4,6 +4,6 @@ export interface User {
   firstName: string;
   lastName: string;
   avatarUrl?: string;
-  role: 'admin' | 'user';
+  role: 'therapist' | 'client';
   createdAt: string; // ISO 8601
 }

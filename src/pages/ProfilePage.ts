@@ -31,7 +31,7 @@ export class ProfilePage {
       qs<HTMLElement>('#profile-email', this.outlet).textContent = user.email;
 
       qs<HTMLElement>('#profile-role', this.outlet).textContent =
-        user.role === 'admin' ? 'Administrateur' : 'Utilisateur';
+        user.role === 'therapist' ? 'Thérapeute' : 'Client';
 
       qs<HTMLElement>('#profile-created', this.outlet).textContent =
         new Date(user.createdAt).toLocaleDateString('fr-FR', {

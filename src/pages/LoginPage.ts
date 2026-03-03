@@ -14,7 +14,8 @@ export class LoginPage {
   mount(): void {
     // Redirect if already authenticated
     if (authStore.isAuthenticated()) {
-      router.navigate('/profile');
+      const role = authStore.getRole();
+      router.navigate(role === 'therapist' ? '/clients' : '/dashboard');
       return;
     }
 
@@ -49,7 +50,7 @@ export class LoginPage {
     try {
       const result = await services.auth.login({ email, password });
       authStore.setSession(result.token, result.user);
-      router.navigate('/profile');
+      router.navigate(result.user.role === 'therapist' ? '/clients' : '/dashboard');
     } catch (err: unknown) {
       const message =
         err instanceof Error ? err.message : 'Erreur de connexion';

@@ -39,6 +39,11 @@ export class NavBar {
       qs<HTMLElement>('#nav-initials', this.container).textContent =
         `${user.firstName[0] ?? ''}${user.lastName[0] ?? ''}`.toUpperCase();
 
+      const therapistLinks = this.container.querySelector<HTMLElement>('#nav-links-therapist');
+      const clientLinks = this.container.querySelector<HTMLElement>('#nav-links-client');
+      if (therapistLinks) therapistLinks.classList.toggle('hidden', user.role !== 'therapist');
+      if (clientLinks) clientLinks.classList.toggle('hidden', user.role !== 'client');
+
       this.updateActiveLink();
     } else {
       this.container.classList.add('hidden');
@@ -47,28 +52,18 @@ export class NavBar {
 
   private updateActiveLink(): void {
     const path = window.location.pathname;
+    const links = this.container.querySelectorAll<HTMLAnchorElement>('a[id^="nav-link-"]');
 
-    const profileLink = this.container.querySelector<HTMLElement>('#nav-link-profile');
-    if (profileLink) {
-      if (path === '/profile') {
-        profileLink.classList.add('bg-primary/10', 'text-primary', 'font-semibold');
-        profileLink.classList.remove('text-base-content/70');
+    links.forEach(link => {
+      const href = link.getAttribute('href');
+      if (href && path === href) {
+        link.classList.add('bg-primary/10', 'text-primary', 'font-semibold');
+        link.classList.remove('text-base-content/70');
       } else {
-        profileLink.classList.remove('bg-primary/10', 'text-primary', 'font-semibold');
-        profileLink.classList.add('text-base-content/70');
+        link.classList.remove('bg-primary/10', 'text-primary', 'font-semibold');
+        link.classList.add('text-base-content/70');
       }
-    }
-
-    const calendarLink = this.container.querySelector<HTMLElement>('#nav-link-calendar');
-    if (calendarLink) {
-      if (path === '/calendar') {
-        calendarLink.classList.add('bg-primary/10', 'text-primary', 'font-semibold');
-        calendarLink.classList.remove('text-base-content/70');
-      } else {
-        calendarLink.classList.remove('bg-primary/10', 'text-primary', 'font-semibold');
-        calendarLink.classList.add('text-base-content/70');
-      }
-    }
+    });
   }
 
   private async handleLogout(): Promise<void> {

@@ -1,17 +1,21 @@
 import type { IAuthService } from './interfaces/IAuthService';
 import type { IUserService } from './interfaces/IUserService';
 import type { ICalendarService } from './interfaces/ICalendarService';
+import type { IInvitationService } from './interfaces/IInvitationService';
 import { MockAuthService } from './mock/MockAuthService';
 import { MockUserService } from './mock/MockUserService';
 import { MockCalendarService } from './mock/MockCalendarService';
+import { MockInvitationService } from './mock/MockInvitationService';
 // import { ApiAuthService } from './api/ApiAuthService';
 // import { ApiUserService } from './api/ApiUserService';
 // import { ApiCalendarService } from './api/ApiCalendarService';
+// import { ApiInvitationService } from './api/ApiInvitationService';
 
 interface Services {
   auth: IAuthService;
   user: IUserService;
   calendar: ICalendarService;
+  invitation: IInvitationService;
 }
 
 function createServices(): Services {
@@ -23,6 +27,7 @@ function createServices(): Services {
       auth: new MockAuthService(),
       user: new MockUserService(),
       calendar: new MockCalendarService(),
+      invitation: new MockInvitationService(),
     };
   }
 
