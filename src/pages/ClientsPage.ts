@@ -1,11 +1,16 @@
 import clientsTemplate from '../templates/clients.html?raw';
 import { services } from '../services/index';
 import { authStore } from '../store/authStore';
-import { qs } from '../utils/dom';
-import type { Invitation } from '../types/Invitation';
+import { router } from '../router/router';
+import { qs, qsAll } from '../utils/dom';
+import type { PatientWithProfile } from '../services/interfaces/IPatientService';
+
+type StatusFilter = 'all' | 'actif' | 'en_pause' | 'archivé';
 
 export class ClientsPage {
   private outlet: HTMLElement;
+  private currentFilter: StatusFilter = 'all';
+  private allPatients: PatientWithProfile[] = [];
 
   constructor(outletSelector: string) {
     this.outlet = qs<HTMLElement>(outletSelector);
@@ -14,10 +19,18 @@ export class ClientsPage {
   mount(): void {
     this.outlet.innerHTML = clientsTemplate;
     this.bindEvents();
-    void this.loadInvitations();
+    void this.loadPatients();
   }
 
   private bindEvents(): void {
+    qs<HTMLButtonElement>('#open-invite-modal', this.outlet).addEventListener('click', () => {
+      qs<HTMLDialogElement>('#invite-modal', this.outlet).showModal();
+    });
+
+    qs<HTMLButtonElement>('#close-invite-modal', this.outlet).addEventListener('click', () => {
+      qs<HTMLDialogElement>('#invite-modal', this.outlet).close();
+    });
+
     qs<HTMLFormElement>('#invite-form', this.outlet).addEventListener('submit', (e) => {
       e.preventDefault();
       void this.handleInviteSubmit();
@@ -26,58 +39,98 @@ export class ClientsPage {
     qs<HTMLButtonElement>('#invite-copy-btn', this.outlet).addEventListener('click', () => {
       void this.handleCopy();
     });
+
+    qsAll<HTMLButtonElement>('.filter-btn', this.outlet).forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.currentFilter = (btn.dataset['filter'] ?? 'all') as StatusFilter;
+        qsAll<HTMLButtonElement>('.filter-btn', this.outlet).forEach(b => {
+          b.classList.toggle('btn-primary', b === btn);
+          b.classList.toggle('btn-ghost', b !== btn);
+        });
+        this.renderPatients();
+      });
+    });
   }
 
-  private async loadInvitations(): Promise<void> {
+  private async loadPatients(): Promise<void> {
     const user = authStore.getUser();
     if (!user) return;
 
-    const loading = qs<HTMLElement>('#clients-loading', this.outlet);
-    const tableBody = qs<HTMLElement>('#clients-table-body', this.outlet);
-    const empty = qs<HTMLElement>('#clients-empty', this.outlet);
-
+    const loading = qs<HTMLElement>('#patients-loading', this.outlet);
     loading.classList.remove('hidden');
-    tableBody.innerHTML = '';
-    empty.classList.add('hidden');
 
     try {
-      const invitations = await services.invitation.listInvitations(user.id);
-      loading.classList.add('hidden');
-
-      if (invitations.length === 0) {
-        empty.classList.remove('hidden');
-        return;
-      }
-
-      tableBody.innerHTML = invitations
-        .slice()
-        .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
-        .map(inv => this.renderRow(inv))
-        .join('');
+      this.allPatients = await services.patient.listPatients(user.id);
     } catch {
+      // ignore
+    } finally {
       loading.classList.add('hidden');
     }
+
+    this.renderPatients();
   }
 
-  private renderRow(inv: Invitation): string {
-    let statusBadge: string;
-    if (inv.usedAt !== null) {
-      statusBadge = `<span class="badge badge-success badge-sm">Acceptée</span>`;
-    } else if (new Date(inv.expiresAt) < new Date()) {
-      statusBadge = `<span class="badge badge-ghost badge-sm">Expirée</span>`;
-    } else {
-      statusBadge = `<span class="badge badge-warning badge-sm">En attente</span>`;
+  private renderPatients(): void {
+    const filtered = this.currentFilter === 'all'
+      ? this.allPatients
+      : this.allPatients.filter(p => p.profile.status === this.currentFilter);
+
+    const tableContainer = qs<HTMLElement>('#patients-table-container', this.outlet);
+    const empty = qs<HTMLElement>('#patients-empty', this.outlet);
+    const tbody = qs<HTMLElement>('#patients-table-body', this.outlet);
+
+    if (filtered.length === 0) {
+      tableContainer.classList.add('hidden');
+      empty.classList.remove('hidden');
+      return;
     }
 
-    const name = [inv.firstName, inv.lastName].filter(Boolean).join(' ') || '—';
-    const date = new Date(inv.createdAt).toLocaleDateString('fr-FR');
+    tableContainer.classList.remove('hidden');
+    empty.classList.add('hidden');
+    tbody.innerHTML = filtered.map(p => this.renderRow(p)).join('');
+
+    tbody.querySelectorAll<HTMLButtonElement>('[data-patient-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        router.navigate(`/patients/${btn.dataset['patientId'] ?? ''}`);
+      });
+    });
+  }
+
+  private renderRow(p: PatientWithProfile): string {
+    const statusLabels: Record<string, string> = {
+      actif: '<span class="badge badge-success badge-sm">Actif</span>',
+      en_pause: '<span class="badge badge-warning badge-sm">En pause</span>',
+      archivé: '<span class="badge badge-ghost badge-sm">Archivé</span>',
+    };
+
+    const name = `${p.user.firstName} ${p.user.lastName}`;
+    const motif = p.profile.consultationReason
+      ? `<span class="text-base-content/60">${p.profile.consultationReason.slice(0, 50)}${p.profile.consultationReason.length > 50 ? '…' : ''}</span>`
+      : '<span class="text-base-content/30 italic">—</span>';
+    const since = new Date(p.profile.startDate).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+    const status = statusLabels[p.profile.status] ?? '';
 
     return `
-      <tr>
-        <td class="text-sm">${name}</td>
-        <td class="text-sm">${inv.email}</td>
-        <td>${statusBadge}</td>
-        <td class="text-sm text-base-content/50">${date}</td>
+      <tr class="hover">
+        <td>
+          <div class="flex items-center gap-3">
+            <div class="avatar placeholder">
+              <div class="bg-primary/10 text-primary rounded-full w-9 h-9 flex items-center justify-center">
+                <span class="text-xs font-bold">${p.user.firstName[0] ?? ''}${p.user.lastName[0] ?? ''}</span>
+              </div>
+            </div>
+            <div>
+              <p class="font-semibold text-sm">${name}</p>
+              <p class="text-xs text-base-content/40">${p.user.email}</p>
+            </div>
+          </div>
+        </td>
+        <td class="text-sm max-w-xs">${motif}</td>
+        <td>${status}</td>
+        <td class="text-sm text-base-content/50">${since}</td>
+        <td>
+          <button data-patient-id="${p.user.id}" class="btn btn-ghost btn-xs">Voir la fiche →</button>
+        </td>
       </tr>
     `;
   }
@@ -112,8 +165,6 @@ export class ClientsPage {
       emailInput.value = '';
       firstNameInput.value = '';
       lastNameInput.value = '';
-
-      void this.loadInvitations();
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Erreur lors de la création de l'invitation";
       qs<HTMLElement>('#invite-error-msg', this.outlet).textContent = message;
@@ -131,11 +182,8 @@ export class ClientsPage {
     try {
       await navigator.clipboard.writeText(linkInput.value);
       copyBtn.textContent = 'Copié !';
-      setTimeout(() => {
-        copyBtn.textContent = 'Copier';
-      }, 2000);
+      setTimeout(() => { copyBtn.textContent = 'Copier'; }, 2000);
     } catch {
-      // Fallback: select the input text
       linkInput.select();
     }
   }

@@ -1,6 +1,8 @@
 import { router } from './router';
 import { authStore } from '../store/authStore';
 
+const isTherapist = () => authStore.getRole() === 'therapist';
+
 export function registerRoutes(): void {
   router
     // ── Pages publiques ───────────────────────────────────────────────────
@@ -37,7 +39,16 @@ export function registerRoutes(): void {
         const { ClientsPage } = await import('../pages/ClientsPage');
         new ClientsPage('#app').mount();
       },
-      guard: () => authStore.getRole() === 'therapist',
+      guard: isTherapist,
+      redirectOnFail: '/login',
+    })
+    .register({
+      path: '/patients/:id',
+      handler: async (params) => {
+        const { PatientPage } = await import('../pages/PatientPage');
+        new PatientPage('#app', params['id'] ?? '').mount();
+      },
+      guard: isTherapist,
       redirectOnFail: '/login',
     })
     .register({
@@ -46,7 +57,25 @@ export function registerRoutes(): void {
         const { CalendarPage } = await import('../pages/CalendarPage');
         new CalendarPage('#app').mount();
       },
-      guard: () => authStore.getRole() === 'therapist',
+      guard: isTherapist,
+      redirectOnFail: '/login',
+    })
+    .register({
+      path: '/invoices',
+      handler: async () => {
+        const { InvoicesPage } = await import('../pages/InvoicesPage');
+        new InvoicesPage('#app').mount();
+      },
+      guard: isTherapist,
+      redirectOnFail: '/login',
+    })
+    .register({
+      path: '/accounting',
+      handler: async () => {
+        const { AccountingPage } = await import('../pages/AccountingPage');
+        new AccountingPage('#app').mount();
+      },
+      guard: isTherapist,
       redirectOnFail: '/login',
     })
 

@@ -7,6 +7,7 @@ import { qs } from '../utils/dom';
 export class NavBar {
   private container: HTMLElement;
   private unsubscribe?: () => void;
+  private unsubscribeRoute?: () => void;
 
   constructor(containerSelector: string) {
     this.container = qs<HTMLElement>(containerSelector);
@@ -17,6 +18,7 @@ export class NavBar {
     this.render();
 
     this.unsubscribe = authStore.subscribe(() => this.render());
+    this.unsubscribeRoute = router.onNavigate(() => this.updateActiveLink());
 
     qs<HTMLElement>('#nav-logout', this.container).addEventListener(
       'click',
@@ -74,5 +76,6 @@ export class NavBar {
 
   unmount(): void {
     this.unsubscribe?.();
+    this.unsubscribeRoute?.();
   }
 }

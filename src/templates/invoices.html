@@ -1,0 +1,141 @@
+<div class="p-8 max-w-6xl">
+
+  <!-- En-tête -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-base-content tracking-tight">Factures</h1>
+      <p class="text-base-content/50 text-sm mt-1">Gérez vos factures et suivez les paiements</p>
+    </div>
+    <button id="open-invoice-modal" class="btn btn-primary btn-sm gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Nouvelle facture
+    </button>
+  </div>
+
+  <!-- Récap chiffres -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body py-4 px-5">
+        <p class="text-xs text-base-content/40 uppercase tracking-wider">Encaissé (total)</p>
+        <p id="stat-paid" class="text-2xl font-bold text-success mt-1">—</p>
+      </div>
+    </div>
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body py-4 px-5">
+        <p class="text-xs text-base-content/40 uppercase tracking-wider">En attente</p>
+        <p id="stat-pending" class="text-2xl font-bold text-warning mt-1">—</p>
+      </div>
+    </div>
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body py-4 px-5">
+        <p class="text-xs text-base-content/40 uppercase tracking-wider">En retard</p>
+        <p id="stat-overdue" class="text-2xl font-bold text-error mt-1">—</p>
+      </div>
+    </div>
+    <div class="card bg-base-100 shadow-sm border border-base-200">
+      <div class="card-body py-4 px-5">
+        <p class="text-xs text-base-content/40 uppercase tracking-wider">Ce mois-ci</p>
+        <p id="stat-month" class="text-2xl font-bold text-primary mt-1">—</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filtres -->
+  <div class="flex gap-2 mb-6">
+    <button data-filter="all" class="filter-btn btn btn-sm btn-primary">Toutes</button>
+    <button data-filter="draft" class="filter-btn btn btn-sm btn-ghost">Brouillons</button>
+    <button data-filter="sent" class="filter-btn btn btn-sm btn-ghost">Envoyées</button>
+    <button data-filter="paid" class="filter-btn btn btn-sm btn-ghost">Payées</button>
+    <button data-filter="overdue" class="filter-btn btn btn-sm btn-ghost">En retard</button>
+  </div>
+
+  <!-- Chargement -->
+  <div id="invoices-loading" class="flex justify-center py-16 hidden">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <!-- Vide -->
+  <div id="invoices-empty" class="hidden text-center py-16">
+    <p class="text-base-content/40 text-sm">Aucune facture pour ce filtre.</p>
+  </div>
+
+  <!-- Table -->
+  <div id="invoices-table-container" class="card bg-base-100 shadow-sm border border-base-200 hidden">
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead>
+          <tr class="text-base-content/50 text-xs uppercase tracking-wider">
+            <th>N° Facture</th>
+            <th>Patient</th>
+            <th>Date séance</th>
+            <th>Montant</th>
+            <th>Statut</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="invoices-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal nouvelle facture -->
+<dialog id="invoice-modal" class="modal">
+  <div class="modal-box w-full max-w-md">
+    <h3 class="font-bold text-lg mb-4">Nouvelle facture</h3>
+    <form id="invoice-form" novalidate class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold" for="inv-patient">Patient *</label>
+        <select id="inv-patient" class="select select-bordered w-full" required>
+          <option value="">Sélectionner un patient…</option>
+        </select>
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold" for="inv-date">Date de la séance *</label>
+        <input id="inv-date" type="date" class="input input-bordered w-full" required />
+      </div>
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold" for="inv-amount">Montant (€) *</label>
+        <input id="inv-amount" type="number" min="1" step="0.01" class="input input-bordered w-full" placeholder="60" required />
+      </div>
+      <div class="modal-action mt-2">
+        <button type="button" id="close-invoice-modal" class="btn btn-ghost">Annuler</button>
+        <button type="submit" id="invoice-submit" class="btn btn-primary">Créer la facture</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
+
+<!-- Modal paiement -->
+<dialog id="payment-modal" class="modal">
+  <div class="modal-box w-full max-w-sm">
+    <h3 class="font-bold text-lg mb-4">Marquer comme payée</h3>
+    <input type="hidden" id="payment-invoice-id" />
+    <div class="flex flex-col gap-3">
+      <label class="text-sm font-semibold">Mode de paiement</label>
+      <div class="grid grid-cols-2 gap-2">
+        <label class="flex items-center gap-2 cursor-pointer border border-base-200 rounded-lg p-3 hover:bg-base-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+          <input type="radio" name="payment-method" value="cash" class="radio radio-primary radio-sm" /> Espèces
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer border border-base-200 rounded-lg p-3 hover:bg-base-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+          <input type="radio" name="payment-method" value="card" class="radio radio-primary radio-sm" /> Carte
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer border border-base-200 rounded-lg p-3 hover:bg-base-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+          <input type="radio" name="payment-method" value="transfer" class="radio radio-primary radio-sm" /> Virement
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer border border-base-200 rounded-lg p-3 hover:bg-base-200 has-[:checked]:border-primary has-[:checked]:bg-primary/5">
+          <input type="radio" name="payment-method" value="cheque" class="radio radio-primary radio-sm" /> Chèque
+        </label>
+      </div>
+    </div>
+    <div class="modal-action">
+      <form method="dialog"><button class="btn btn-ghost">Annuler</button></form>
+      <button id="confirm-payment-btn" class="btn btn-success">Confirmer</button>
+    </div>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>

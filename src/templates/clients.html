@@ -1,105 +1,99 @@
-<div class="p-8 max-w-5xl">
+<div class="p-8 max-w-6xl">
 
-  <div class="mb-8">
-    <h1 class="text-2xl font-bold text-base-content tracking-tight">Mes clients</h1>
-    <p class="text-base-content/50 text-sm mt-1">Invitez vos clients et suivez leurs accès</p>
+  <!-- En-tête -->
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h1 class="text-2xl font-bold text-base-content tracking-tight">Patients</h1>
+      <p class="text-base-content/50 text-sm mt-1">Gérez vos patients et invitez-en de nouveaux</p>
+    </div>
+    <button id="open-invite-modal" class="btn btn-primary btn-sm gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+      </svg>
+      Inviter un patient
+    </button>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-
-    <!-- Formulaire d'invitation -->
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-      <div class="card-body">
-        <h2 class="card-title text-lg">Inviter un client</h2>
-
-        <div id="invite-error" class="alert alert-error text-sm hidden">
-          <span id="invite-error-msg"></span>
-        </div>
-
-        <div id="invite-link-box" class="hidden">
-          <div class="alert alert-success text-sm mb-4">
-            Invitation créée. Partagez ce lien avec votre client :
-          </div>
-          <div class="join w-full">
-            <input
-              id="invite-link-input"
-              type="text"
-              readonly
-              class="input input-bordered join-item flex-1 text-sm"
-            />
-            <button id="invite-copy-btn" class="btn btn-primary join-item">Copier</button>
-          </div>
-        </div>
-
-        <form id="invite-form" novalidate class="flex flex-col gap-4 mt-2">
-          <div class="flex flex-col gap-1.5">
-            <label class="text-sm font-semibold" for="invite-email">Email *</label>
-            <input
-              id="invite-email"
-              name="email"
-              type="email"
-              class="input input-bordered w-full"
-              placeholder="client@exemple.fr"
-              required
-            />
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-semibold" for="invite-firstname">Prénom</label>
-              <input
-                id="invite-firstname"
-                name="firstName"
-                type="text"
-                class="input input-bordered w-full"
-                placeholder="Sophie"
-              />
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <label class="text-sm font-semibold" for="invite-lastname">Nom</label>
-              <input
-                id="invite-lastname"
-                name="lastName"
-                type="text"
-                class="input input-bordered w-full"
-                placeholder="Martin"
-              />
-            </div>
-          </div>
-          <button id="invite-submit" type="submit" class="btn btn-primary w-full mt-1">
-            Envoyer l'invitation
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Historique des invitations -->
-    <div class="card bg-base-100 shadow-sm border border-base-200">
-      <div class="card-body">
-        <h2 class="card-title text-lg">Invitations envoyées</h2>
-
-        <div id="clients-loading" class="flex justify-center py-8 hidden">
-          <span class="loading loading-spinner loading-md text-primary"></span>
-        </div>
-
-        <p id="clients-empty" class="text-base-content/50 text-sm hidden">
-          Aucune invitation envoyée pour le moment.
-        </p>
-
-        <div class="overflow-x-auto">
-          <table class="table table-sm">
-            <thead>
-              <tr>
-                <th>Nom</th>
-                <th>Email</th>
-                <th>Statut</th>
-                <th>Date</th>
-              </tr>
-            </thead>
-            <tbody id="clients-table-body"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-
+  <!-- Filtres statut -->
+  <div class="flex gap-2 mb-6" role="group" aria-label="Filtrer par statut">
+    <button data-filter="all" class="filter-btn btn btn-sm btn-primary">Tous</button>
+    <button data-filter="actif" class="filter-btn btn btn-sm btn-ghost">Actifs</button>
+    <button data-filter="en_pause" class="filter-btn btn btn-sm btn-ghost">En pause</button>
+    <button data-filter="archivé" class="filter-btn btn btn-sm btn-ghost">Archivés</button>
   </div>
+
+  <!-- État chargement -->
+  <div id="patients-loading" class="flex justify-center py-16 hidden">
+    <span class="loading loading-spinner loading-lg text-primary"></span>
+  </div>
+
+  <!-- État vide -->
+  <div id="patients-empty" class="hidden text-center py-16">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 mx-auto mb-4 text-base-content/20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+    </svg>
+    <p class="text-base-content/40 text-sm">Aucun patient pour ce filtre.</p>
+  </div>
+
+  <!-- Tableau patients -->
+  <div id="patients-table-container" class="card bg-base-100 shadow-sm border border-base-200 hidden">
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead>
+          <tr class="text-base-content/50 text-xs uppercase tracking-wider">
+            <th>Patient</th>
+            <th>Motif</th>
+            <th>Statut</th>
+            <th>Suivi depuis</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="patients-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
 </div>
+
+<!-- Modal invitation -->
+<dialog id="invite-modal" class="modal">
+  <div class="modal-box w-full max-w-md">
+    <h3 class="font-bold text-lg mb-4">Inviter un patient</h3>
+
+    <div id="invite-error" class="alert alert-error text-sm mb-4 hidden">
+      <span id="invite-error-msg"></span>
+    </div>
+
+    <div id="invite-link-box" class="hidden mb-4">
+      <div class="alert alert-success text-sm mb-3">
+        Invitation créée ! Partagez ce lien avec votre patient :
+      </div>
+      <div class="join w-full">
+        <input id="invite-link-input" type="text" readonly class="input input-bordered join-item flex-1 text-sm" />
+        <button id="invite-copy-btn" class="btn btn-primary join-item">Copier</button>
+      </div>
+    </div>
+
+    <form id="invite-form" novalidate class="flex flex-col gap-4">
+      <div class="flex flex-col gap-1.5">
+        <label class="text-sm font-semibold" for="invite-email">Email *</label>
+        <input id="invite-email" name="email" type="email" class="input input-bordered w-full" placeholder="patient@exemple.fr" required />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-semibold" for="invite-firstname">Prénom</label>
+          <input id="invite-firstname" name="firstName" type="text" class="input input-bordered w-full" placeholder="Sophie" />
+        </div>
+        <div class="flex flex-col gap-1.5">
+          <label class="text-sm font-semibold" for="invite-lastname">Nom</label>
+          <input id="invite-lastname" name="lastName" type="text" class="input input-bordered w-full" placeholder="Martin" />
+        </div>
+      </div>
+      <div class="modal-action mt-2">
+        <button type="button" id="close-invite-modal" class="btn btn-ghost">Annuler</button>
+        <button id="invite-submit" type="submit" class="btn btn-primary">Envoyer l'invitation</button>
+      </div>
+    </form>
+  </div>
+  <form method="dialog" class="modal-backdrop"><button>close</button></form>
+</dialog>
